@@ -12,6 +12,8 @@
 :root {
   color-scheme: light dark;
 
+  /* The light colors, and what the page uses unless something below says
+     otherwise. */
   --bg:          #FAF7F2;   /* a shade off the paper in the logo */
   --surface:     #FFFFFF;
   --ink:         #1F1F1C;   /* the magnifying glass, taken darker for text */
@@ -23,23 +25,67 @@
   --border:      #DFD8CA;
   --band:        #EFECE5;   /* exactly the paper in the logo */
   --shadow:      0 1px 2px rgba(44, 44, 41, .07), 0 6px 20px rgba(44, 44, 41, .07);
+
+  /* The dark colors. They are named once here so there is a single place to
+     change one, because the two rules underneath both reach for them. */
+  --dark-bg:          #191714;
+  --dark-surface:     #221F1B;
+  --dark-ink:         #F3F0E9;
+  --dark-muted:       #B5AFA4;
+  --dark-accent:      #EE8078;  /* the same red, lifted to carry on a dark page */
+  --dark-accent-hover:#F59D95;
+  --dark-accent-ink:  #2A0E0C;
+  --dark-accent-wash: #2C2320;
+  --dark-border:      #38342E;
+  --dark-band:        #1E1C18;
 }
 
+/* There are two ways the page ends up dark.
+
+   The first is the reader's own computer or phone being set to dark. That is
+   the default, it needs no JavaScript, and it is what nearly everyone gets.
+   The rule below steps aside for a reader who has asked this site for Light,
+   and only for them.
+
+   The second is the reader choosing Dark with the switch in the bar at the top,
+   whatever their machine is set to. That writes data-theme="dark" onto the
+   page, and the second rule answers it. It is written after the first, so a
+   choice made on the page always beats the machine's. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg:          #191714;
-    --surface:     #221F1B;
-    --ink:         #F3F0E9;
-    --muted:       #B5AFA4;
-    --accent:      #EE8078;  /* the same red, lifted to carry on a dark page */
-    --accent-hover:#F59D95;
-    --accent-ink:  #2A0E0C;
-    --accent-wash: #2C2320;
-    --border:      #38342E;
-    --band:        #1E1C18;
+  :root:not([data-theme="light"]) {
+    --bg:          var(--dark-bg);
+    --surface:     var(--dark-surface);
+    --ink:         var(--dark-ink);
+    --muted:       var(--dark-muted);
+    --accent:      var(--dark-accent);
+    --accent-hover:var(--dark-accent-hover);
+    --accent-ink:  var(--dark-accent-ink);
+    --accent-wash: var(--dark-accent-wash);
+    --border:      var(--dark-border);
+    --band:        var(--dark-band);
     --shadow:      none;
   }
 }
+
+:root[data-theme="dark"] {
+  --bg:          var(--dark-bg);
+  --surface:     var(--dark-surface);
+  --ink:         var(--dark-ink);
+  --muted:       var(--dark-muted);
+  --accent:      var(--dark-accent);
+  --accent-hover:var(--dark-accent-hover);
+  --accent-ink:  var(--dark-accent-ink);
+  --accent-wash: var(--dark-accent-wash);
+  --border:      var(--dark-border);
+  --band:        var(--dark-band);
+  --shadow:      none;
+
+  /* Scrollbars, text boxes and the like are drawn by the browser itself, not
+     by this stylesheet. This is what tells it which way to draw them. */
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -52,10 +98,10 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
-/* Narrow enough that the navigation drops onto its own line and the bar gets
-   taller. */
+/* Narrow enough that the navigation and the colors switch each drop onto a
+   line of their own and the bar gets a good deal taller. */
 @media (max-width: 48rem) {
-  html { scroll-padding-top: 8.5rem; }
+  html { scroll-padding-top: 11.5rem; }
 }
 
 body {
@@ -200,6 +246,84 @@ section + section { border-top: 1px solid var(--border); }
   width: 1.5rem;
   height: 1.5rem;
   fill: currentColor;   /* follows the other links from muted to full ink */
+}
+
+/* ---------- the light / dark switch ---------- */
+
+/* This is the one thing on the site that needs JavaScript, and it is the only
+   thing that stops working without it. So it is not shown at all until the
+   script has run and marked the page — a control that does nothing would be
+   worse than no control. The marking happens before the page is drawn, so the
+   switch does not appear a moment after everything around it. */
+.theme-switch { display: none; }
+
+.js .theme-switch {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.theme-switch-name {
+  color: var(--muted);
+  font-size: 1.0625rem;   /* the same size as the navigation beside it */
+}
+
+/* The three choices sit in one bordered box, so they read as one control with
+   one of them chosen rather than as three separate buttons. */
+.theme-opts {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--surface);
+  overflow: hidden;       /* keeps the two end choices inside the rounded corners */
+}
+
+/* The round button itself is taken out of sight but not out of reach. It still
+   takes keyboard focus, the arrow keys still move between the three, and a
+   screen reader still announces "Light, radio button, 2 of 3". What is drawn
+   on screen is the word beside it. */
+.theme-opts input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-opts label {
+  padding: .4rem .75rem;
+  font-size: 1rem;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-opts label:not(:first-of-type) { border-left: 1px solid var(--border); }
+
+/* The one in force is filled in. That is a difference in lightness and not
+   only in color, so it still reads for someone who cannot tell the red from
+   the background. */
+.theme-opts input:checked + label {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.theme-opts input:not(:checked) + label:hover {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+/* The focus ring is drawn inside the word rather than around it, because the
+   box clips anything outside it. On the chosen one, which is already filled
+   with the red, the ring switches to the color of the lettering so that it
+   stays visible against it. */
+.theme-opts input:focus-visible + label {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.theme-opts input:focus-visible:checked + label {
+  outline-color: var(--accent-ink);
 }
 
 /* ---------- hero ---------- */

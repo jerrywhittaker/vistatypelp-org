@@ -13,8 +13,10 @@ never publish half-finished website text, and neither one has to wait for the ot
 public/            everything that gets served — this is the whole site
   index.html         front page
   install.html       installing, in short, pointing at the full guide
+  samples.html       what the add-in's finished work looks like
   404.html           shown for an address that doesn't exist
   styles.css         all the styling
+  theme.js           the Colors switch in the top bar — the only script on the site
   _headers           security headers, applied by Cloudflare
   img/               the pictures the site serves — all made from assets/ by a script
 assets/            Jerry's artwork — the icon and the wordmark. Copied from the add-in

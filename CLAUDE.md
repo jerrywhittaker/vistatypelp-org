@@ -78,8 +78,10 @@ Do not propose merging them back together.
 public/            everything served — this IS the site
   index.html         front page: what it does, the typeface, download, about
   install.html       installing in short, pointing at the full guide
+  samples.html       what the add-in's finished work looks like
   404.html           shown for an address that does not exist
   styles.css         all the styling; there is no other stylesheet
+  theme.js           the Colors switch in the top bar — the ONLY script on the site
   _headers           security headers, applied by Cloudflare
   img/               the pictures the site serves. MADE BY A SCRIPT — see below.
 assets/            Jerry's artwork, copied from the add-in project 8/15/2026.
@@ -122,6 +124,8 @@ Two things about them are deliberate and worth not undoing:
   paper goes dark and the magnifying glass goes light, so every edge that separates one
   shape from another in Jerry's original still separates them. The pages pick between the
   two with `<picture>`, which needs no JavaScript. Jerry's artwork is not modified.
+  When a reader overrules their machine with the Colors switch, `theme.js` rewrites the
+  question each `<source>` asks so the right drawing still wins — see below.
 - **The tab icon shows the LP on its own at 16 and 32 pixels**, and the whole mark at 48 and
   above. At tab size the paper, the glass and the letters run together into a smudge. Those
   letters are cut out of Jerry's icon by color, not typed, so they are the shapes he drew.
@@ -222,7 +226,41 @@ in `styles.css`; keep new work inside them.
   legible thing available on any machine and costs nothing to load. If shipping
   **VistaTypeLP Sans** as a web font is ever considered, read the OFL conditions in the
   add-in project's `assets/fonts/README.md` first — the reserved-name rules bind any copy.
-- **No JavaScript.** There is none on the site today and nothing needs it.
+- **One script, and one only.** `public/theme.js` runs the Colors switch, added 9/20/2026.
+  Nothing else on the site uses JavaScript, and nothing else should start. Every page
+  still reads, navigates and follows the machine's light-or-dark setting with scripting
+  turned off entirely — the switch simply does not appear, which is deliberate: a control
+  that does nothing is worse than no control.
+
+### The Colors switch
+
+The bar at the top of every page carries a three-way switch: **System**, **Light**,
+**Dark**. System is the default and is what everyone gets until they choose otherwise.
+
+- **The machine still decides by default.** The stylesheet asks the browser what the
+  reader's computer or phone is set to, exactly as it did before the switch existed.
+- **A choice on the page overrules it** by writing `data-theme="light"` or `"dark"` onto
+  the page. In `styles.css` the dark colors are switched on by two rules — one for the
+  machine asking, one for the reader asking — and the reader's is written second so it
+  wins. The colors themselves are written once, as the `--dark-*` names at the top.
+- **Three things cannot see that choice on their own:** the two tags that tell the browser
+  what color to paint its own trim, and the second drawing of the mark inside each
+  `<picture>`. All three pick for themselves by asking about the machine. `theme.js`
+  rewrites their questions when there is a choice, and puts the original questions back
+  when the reader goes to System. That is what the `data-asked` attributes are.
+- **The choice is kept in that browser's own storage**, under `vistatypelp-colors`.
+  No cookie, nothing sent anywhere, nothing to disclose in a privacy notice. Storage being
+  refused or unavailable is caught and means "follow the machine".
+- **The script is loaded in the head, not at the foot of the page.** That is on purpose:
+  it has to be in force before anything is drawn or the page flashes the wrong way round
+  for a moment. It is about 4 KB and adds no other weight.
+- **The switch is three radio buttons in a box**, not a two-way toggle, because a reader
+  has to be able to go back to following their machine. The round buttons are moved out of
+  sight but not out of reach — keyboard focus, the arrow keys and screen reader
+  announcements all still work, which is why they are not `display: none`.
+- Contrast was measured, not eyeballed. All six pairings the switch introduces clear AA;
+  five of the six clear AAA. Worst is the chosen word on the red in the dark scheme, at
+  6.85:1 — the same pairing the buttons already used.
 
 ### The colors, and where they came from
 

@@ -18,6 +18,11 @@
      anything is drawn. Everything else on this site works without it. -->
 <script src="/theme.js"></script>
 
+<!-- Looks up the newest release and fills in the version, the date and the
+     download links. Until it has, and if it cannot, the page shows a plain link
+     to the releases page on GitHub. -->
+<script src="/version.js" defer></script>
+
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vistatypelp.org/">
 <meta property="og:title" content="VistaType LP — large print and braille tools for Microsoft Word">
@@ -79,9 +84,28 @@
           it provides tools to speed the preparation of Word files for use with the BANA
           template for the Duxbury Braille Translator.
         </p>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="#download">Download for Windows</a>
-          <a class="btn btn-secondary" href="/install">Installation guide</a>
+
+        <!-- Never write a version number in here. version.js puts in the real
+             one. What is marked hidden stays hidden unless it has something to
+             show, and the first box is read aloud by a screen reader when the
+             message about the reader's own version goes into it. -->
+        <div class="release">
+          <div class="version-message" id="version-message" role="status"></div>
+          <h2 id="version-line" hidden></h2>
+          <div class="btn-row">
+            <a class="btn btn-primary get-installer" href="https://github.com/jerrywhittaker/vistatype-lp/releases/latest">Get the current version from GitHub</a>
+            <a class="btn btn-secondary" href="/install">Installation guide</a>
+          </div>
+          <ul class="plain" id="release-links" hidden>
+            <li hidden><a id="guide-lp">Large Print Guide (PDF)</a></li>
+            <li hidden><a id="guide-brl">Braille Guide (PDF)</a></li>
+            <li hidden><a id="whats-new">What’s new</a></li>
+          </ul>
+          <p>
+            To see which version you have, click <strong>Version &amp; Updates</strong> on
+            the <strong>VistaType&nbsp;LP</strong> or <strong>Braille&nbsp;Macros</strong>
+            tab in Word.
+          </p>
         </div>
         <p class="meta">
           Free and open source · Windows + Microsoft Word 2013 or newer · No administrator
@@ -259,14 +283,13 @@
       </ul>
 
       <div class="btn-row">
-        <a class="btn btn-primary" href="https://github.com/jerrywhittaker/vistatype-lp/releases/latest">
-          Get the latest version
-        </a>
+        <a class="btn btn-primary get-installer" href="https://github.com/jerrywhittaker/vistatype-lp/releases/latest">Get the current version from GitHub</a>
       </div>
       <p class="meta">
-        Downloads are hosted on GitHub. Take the file named
+        Downloads are hosted on GitHub.
+        <span id="installer-name">Take the file named
         <strong>VistaType LP and Braille Macros Setup</strong>, ending in
-        <strong>.exe</strong>.
+        <strong>.exe</strong>.</span>
       </p>
 
       <div class="note">
@@ -286,7 +309,7 @@
       <p>
         VistaType LP is written and maintained by Jerry Whittaker, and has been in daily use
         by working transcribers since 2015. It is free software under the
-        <a class="nobreak" href="https://github.com/jerrywhittaker/vistatype-lp/blob/master/LICENSE">GNU General Public License, version 3</a>
+        <a class="nobreak" href="https://github.com/jerrywhittaker/vistatype-lp/blob/main/LICENSE">GNU General Public License, version 3</a>
         — free to use, free to share, and the source is open to read.
       </p>
       <p>

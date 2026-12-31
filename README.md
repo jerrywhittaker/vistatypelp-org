@@ -16,7 +16,8 @@ public/            everything that gets served — this is the whole site
   samples.html       what the add-in's finished work looks like
   404.html           shown for an address that doesn't exist
   styles.css         all the styling
-  theme.js           the Colors switch in the top bar — the only script on the site
+  theme.js           the Colors switch in the top bar
+  version.js         the current version and download links on the front page
   _headers           security headers, applied by Cloudflare
   img/               the pictures the site serves — all made from assets/ by a script
 assets/            Jerry's artwork — the icon and the wordmark. Copied from the add-in
@@ -24,6 +25,8 @@ assets/            Jerry's artwork — the icon and the wordmark. Copied from th
 tools/
   preview.py         serves public/ locally, the way Cloudflare serves it
   make-web-images.py makes everything in public/img/ out of assets/
+worker/
+  latest-release.js  runs at Cloudflare: asks GitHub for the newest release
 wrangler.jsonc     the Cloudflare settings
 CLAUDE.md          the same ground in more detail, for Claude
 README.md          this file
@@ -61,8 +64,8 @@ between pages won't work.
 
 ## Publishing
 
-The site is served by **Cloudflare**, as a Worker that does nothing but hand out the
-files in `public/`. Cloudflare no longer offers new Cloudflare Pages projects in its
+The site is served by **Cloudflare**, as a Worker that hands out the files in
+`public/` and looks up the newest release for the front page. Cloudflare no longer offers new Cloudflare Pages projects in its
 dashboard, so this is the current route; it behaves the same for a static site.
 
 `wrangler.jsonc` holds the settings, so the dashboard needs almost nothing:
@@ -98,11 +101,10 @@ Keep new pages inside those rules.
 
 ## Two things that will go stale
 
-- **The download button** points at
-  `github.com/jerrywhittaker/vistatype-lp/releases/latest`, which always resolves to the
-  newest release without naming a version. That only works if the release actually carries
+- **The download buttons** go straight to the installer attached to the newest release,
+  which the front page looks up from GitHub. That only works if the release actually carries
   its `Setup.exe` as an attachment. **The current v3.0 release has no attachment**, so the
-  button lands on a page with nothing to download until that is fixed.
+  buttons go to a page with nothing to download until that is fixed.
 - **Version numbers** are not written into any page on purpose, so that releasing does not
   require a website edit. Keep it that way.
 

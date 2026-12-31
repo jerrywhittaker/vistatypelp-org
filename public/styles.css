@@ -250,8 +250,7 @@ section + section { border-top: 1px solid var(--border); }
 
 /* ---------- the light / dark switch ---------- */
 
-/* This is the one thing on the site that needs JavaScript, and it is the only
-   thing that stops working without it. So it is not shown at all until the
+/* This does nothing at all without JavaScript. So it is not shown at all until the
    script has run and marked the page — a control that does nothing would be
    worse than no control. The marking happens before the page is drawn, so the
    switch does not appear a moment after everything around it. */
@@ -381,6 +380,29 @@ section + section { border-top: 1px solid var(--border); }
   color: var(--muted);
 }
 
+/* ---------- the current version ---------- */
+
+.release { margin-top: 2rem; }
+.release h2 { margin-bottom: 0; }
+.release .btn-row { margin-block: 1.25rem; }
+
+/* The message about the reader's own version. The box itself is always on the
+   page and takes up no room while it is empty; only the message inside it has a
+   border and some space around it. */
+.version-message p {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: .4rem;
+  background: var(--surface);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* The installer's file name is one long word. Let it break rather than run off
+   the side of a narrow or zoomed-in window. */
+#installer-name { overflow-wrap: anywhere; }
+
 /* ---------- cards ---------- */
 
 .cards {
@@ -408,6 +430,9 @@ section + section { border-top: 1px solid var(--border); }
 
 .shots {
   display: grid;
+  /* Lets a frame be narrower than the picture in it, so the frame scrolls
+     sideways on a small or zoomed-in window and the page does not. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   margin-top: 2.5rem;
 }

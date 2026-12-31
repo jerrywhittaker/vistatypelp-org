@@ -81,7 +81,8 @@ public/            everything served — this IS the site
   samples.html       what the add-in's finished work looks like
   404.html           shown for an address that does not exist
   styles.css         all the styling; there is no other stylesheet
-  theme.js           the Colors switch in the top bar — the ONLY script on the site
+  theme.js           the Colors switch in the top bar, on every page
+  version.js         the current version and download links, on the front page only
   _headers           security headers, applied by Cloudflare
   img/               the pictures the site serves. MADE BY A SCRIPT — see below.
 assets/            Jerry's artwork, copied from the add-in project 8/15/2026.
@@ -92,6 +93,9 @@ assets/            Jerry's artwork, copied from the add-in project 8/15/2026.
 tools/
   preview.py         serves public/ locally, the way Cloudflare serves it
   make-web-images.py makes everything in public/img/ out of assets/
+worker/
+  latest-release.js  runs at Cloudflare, not in the browser: asks GitHub for the newest
+                     release and keeps the answer for 15 minutes
 wrangler.jsonc     the Cloudflare settings (see below)
 CLAUDE.md          this file
 README.md          the same ground, aimed at a human reader
@@ -167,7 +171,8 @@ links between pages will not work.
 
 ## How it is published
 
-Cloudflare serves the site as a **Worker that does nothing but hand out static files**.
+Cloudflare serves the site as a **Worker that hands out static files**, plus one small
+piece of code for one address, `/latest-release.json` (see *The current version* below).
 Cloudflare no longer offers new Cloudflare Pages projects in its dashboard, which is why it
 is a Worker and not Pages; for a static site the two behave the same.
 
@@ -177,6 +182,8 @@ is a Worker and not Pages; for a static site the two behave the same.
 |---|---|---|
 | `assets.directory` | `./public` | The folder that gets served |
 | `assets.not_found_handling` | `404-page` | Shows our own 404 page, not Cloudflare's |
+| `main` | `./worker/latest-release.js` | The code behind `/latest-release.json` |
+| `assets.run_worker_first` | `["/latest-release.json"]` | The one address that goes to that code; everything else is a plain file |
 | `workers_dev` | `false` | Turns off the free `…workers.dev` address, so `vistatypelp.org` is the only public name |
 | `preview_urls` | `false` | Those live on the same `workers.dev` name and go with it |
 
@@ -226,11 +233,33 @@ in `styles.css`; keep new work inside them.
   legible thing available on any machine and costs nothing to load. If shipping
   **VistaTypeLP Sans** as a web font is ever considered, read the OFL conditions in the
   add-in project's `assets/fonts/README.md` first — the reserved-name rules bind any copy.
-- **One script, and one only.** `public/theme.js` runs the Colors switch, added 9/20/2026.
-  Nothing else on the site uses JavaScript, and nothing else should start. Every page
-  still reads, navigates and follows the machine's light-or-dark setting with scripting
-  turned off entirely — the switch simply does not appear, which is deliberate: a control
-  that does nothing is worse than no control.
+- **Two scripts, and no more without Jerry asking.** `public/theme.js` runs the Colors
+  switch (9/20/2026) and `public/version.js` fills in the current version on the front page
+  (12/31/2026). Every page still reads, navigates and follows the machine's light-or-dark
+  setting with scripting turned off entirely. The switch then does not appear, and the
+  download buttons go to the releases page on GitHub.
+
+### The current version
+
+The front page shows the newest released version, its date, and links to the installer and
+the guides, all looked up from GitHub. **Releasing the add-in needs no edit here.**
+
+- **What a release has to carry:** an installer whose name contains `Braille.Macros.Setup`
+  and ends in `.exe` (GitHub turns the spaces in the file name into periods), and
+  `VistaType-LP-Large-Print-Guide.pdf` and `VistaType-LP-Braille-Guide.pdf`. A guide that is
+  missing is left out. With no installer the buttons go to the release page instead. The
+  tag has to be a plain number such as `v3.1`; anything else is treated as no answer.
+- **The page asks `/latest-release.json`**, which Cloudflare answers and keeps for 15
+  minutes. So a new release can take about 15 minutes to show. If that fails, the reader's
+  browser asks GitHub itself, because GitHub can refuse Cloudflare's shared addresses. If
+  that fails too, the page stays as written: a plain link, with no version shown.
+- **The add-in opens `/?version=3.0.847`** from its Version & Updates dialog, and the page
+  says whether that is the same, older or newer. The value is turned into numbers before
+  use and is never put into the page as it came.
+- **Dates are in Eastern time**, so every reader sees the same one.
+- **To see a release that has not happened yet:**
+  `python3 tools/preview.py --pretend 3.1 --port 8081`, then
+  `http://localhost:8081/?version=3.0`.
 
 ### The Colors switch
 
@@ -292,10 +321,10 @@ light scheme is a link on a banded section at 6.05:1; in the dark scheme, a link
 
 ## Content rules
 
-- **Never write a version number into a page.** The download button points at
-  `github.com/jerrywhittaker/vistatype-lp/releases/latest`, which always resolves to the
-  newest release. That is deliberate: releasing the add-in must never require a website
-  edit. Keep it that way.
+- **Never write a version number into a page.** `version.js` looks it up. As written, the
+  download buttons point at `github.com/jerrywhittaker/vistatype-lp/releases/latest`, which
+  always resolves to the newest release. That is deliberate: releasing the add-in must never
+  require a website edit. Keep it that way.
 - **American spellings and usage throughout** — same rule as the add-in. license, color,
   behavior, recognize, gray, dialog. Periods, not full stops. Parentheses, not brackets.
   Quotation marks, not inverted commas.
